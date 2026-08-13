@@ -1,0 +1,96 @@
+%% ===========================================================================
+%%  Journal of Mathematical Philosophy — author template
+%%
+%%  Use this file as the starting point for your article.
+%%
+%%  Build with:  latexmk -lualatex jmp-article.tex
+%% ===========================================================================
+\documentclass{jmp}
+
+%% Bibliography file(s)
+\addbibresource{jmp-article.bib}
+
+%% Optional recommended packages
+\usepackage{thm-restate}
+% \usepackage{booktabs}
+% \usepackage{enumitem}
+% \usepackage{tikz}
+% \usepackage{listings}
+
+%% Author packages
+%% Please add any additional needed packages below. Packages that conflict with
+%% our document class are not allowed.
+
+
+%% Theorem environments, sharing one counter. Declare your own the same way,
+%% with [theorem] so that the numbering stays shared.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+%% Break points for words TeX cannot hyphenate on its own.
+\hyphenation{}
+
+%% Article metadata — to be filled in by the production editor
+\issueinfo{2026}
+\pubyear{2026}
+\articledoi{000}
+
+%% Article metadata — to be filled in by the authors
+%% Add all author names or "The Authors" in case of a long list
+\copyrightholders{Author 1 name, Author 2 name, and Author 3 name}
+\shorttitle{Add short title here}
+%% For shortauthors, add surnames separated by commas and \&, for example:
+%% (No serial comma, see CMOS 6.21)
+\shortauthors{Surname 1, Surname 2 \& Surname 3}
+\title{Add the Article Title Here}
+
+%% Call \addauthor once per author, in the order they are to appear. The
+%% optional first argument is an ORCID iD, given as bare digits.
+\addauthor[0000-0000-0000-0000]{Full Name}
+    {Affiliation}
+    {email@example.com}
+% \addauthor{Tobias Ferreira-Halvorsen}%
+%   {Seminar für Logik und Metaphysik, Universität Kerneberg}%
+%   {halvorsen@kerneberg.example.de}
+% \addauthor{Priya Anantharaman}%
+%   {School of Philosophy, Meridian Institute of Technology}%
+%   {p.anantharaman@meridian.example.org}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+	Insert abstract here
+\end{abstract}
+
+%% ===========================================================================
+Insert text body here
+
+
+
+%% ===========================================================================
+
+%% Uncomment the below to add acknowledgements, funding information, and
+%% conflicts of interest. All three follow the conclusion and precede the
+%% appendices.
+% \begin{acknowledgements}
+%
+% \end{acknowledgements}
+% \begin{funding}
+%
+% \end{funding}
+% \begin{conflictsofinterests}
+%
+% \end{conflictsofinterests}
+
+%% ===========================================================================
+%% Uncomment the below to add an appendix
+% \appendix
+% \section{Proofs}
+
+\printbibliography
+\end{document}
