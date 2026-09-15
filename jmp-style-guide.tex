@@ -187,7 +187,7 @@ A proof placed in an appendix is preceded there by the statement it proves. Wrap
 Let $\langle W, \mathrm{Cr}, \tau \rangle$ be a Vigil with $\tau(w) \leq k$ for every $w \in W$. Then the sequence of credences obtained by iterated proportional updating converges, and its limit is independent of $\mathrm{Cr}$.
 \end{restatable}
 
-Display-mode equations are numbered and labeled, using \texttt{equation}, \texttt{align}, or \texttt{gather}, and referred to with \verb|\eqref|: \eqref{eq:proportional}. They are punctuated as part of the sentence that introduces them:
+Display-mode equations are preferably numbered and labeled, using \texttt{equation}, \texttt{align}, or \texttt{gather}, and referred to with \verb|\eqref|: \eqref{eq:proportional}. They are punctuated as part of the sentence that introduces them:
 \begin{equation}
 \label{eq:proportional}
 \mathrm{Cr}^{+}(A) \;=\; \frac{\sum_{w \in A} \tau(w)\,\mathrm{Cr}(\{w\})}
@@ -322,11 +322,13 @@ Since $\tau$ is bounded by $k$ and $W$ is finite, the map $\mathrm{Cr} \mapsto \
 \label{app:ai}
 Below are the instructions for an AI asked to assist a user with copy-editing and typesetting.
 
-When verifying compliance with the JMP Style Guide, go through the manuscript paragraph by paragraph and report your findings to the user. Go through the bibliography to make sure titles are in title case.
+When verifying compliance with the JMP Style Guide, go through the manuscript paragraph by paragraph and report your findings to the user. Go through the bibliography to make sure titles are in title case. Verify against the compiled PDF as well as the source.
 
 Our editorial style is CMOS 18, unless this document departs from it. When you are uncertain about a particular CMOS recommendation, do a web search, but be aware that secondary sources can sometimes depart from the official CMOS.
 
 Remind the user that the file should compile without avoidable warnings, in case you are not able to verify this yourself.
+
+If you are permitted to make changes, change only what the guide requires. Do not reformat or change code in a way that inflates the diff but produces no changes in output. Do not add or change bibliographic data unless it comes from an authoritative source (see examples below).
 
 Consult open APIs to verify bibliography entries when the user asks. For articles with a DOI, obtain the metadata with:
 \begin{lstlisting}
