@@ -10,8 +10,18 @@
 %% Bibliography file(s)
 \addbibresource{jmp-article.bib}
 
-%% Optional recommended packages
-\usepackage{thm-restate}
+%% Theorem environments, sharing one counter. Declare your own the same way,
+%% with [theorem] so that the numbering stays shared, and above the packages
+%% that follow them.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+%% Optional recommended packages.
+% \usepackage{thm-restate}
 % \usepackage{booktabs}
 % \usepackage{enumitem}
 % \usepackage{tikz}
@@ -21,15 +31,6 @@
 %% Please add any additional needed packages below. Packages that conflict with
 %% our document class are not allowed.
 
-
-%% Theorem environments, sharing one counter. Declare your own the same way,
-%% with [theorem] so that the numbering stays shared.
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\newtheorem{example}[theorem]{Example}
 
 %% Break points for words TeX cannot hyphenate on its own.
 \hyphenation{}
