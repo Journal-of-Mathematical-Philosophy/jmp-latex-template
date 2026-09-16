@@ -1,4 +1,4 @@
-%% jmp.cls — Journal of Mathematical Philosophy article class v0.9
+%% jmp.cls — Journal of Mathematical Philosophy article class v0.91
 %% B5, single column, STIX Two Text/Math, sans display type from the website.
 %% Built on the standard article class. Compile: lualatex + biber.
 %%
@@ -18,7 +18,7 @@
 %% with this program. If not, see <https://www.gnu.org/licenses/>.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{jmp}[2026/08/06 v2.0 Journal of Mathematical Philosophy]
+\ProvidesClass{jmp}[2026/09/16 v0.91 Journal of Mathematical Philosophy]
 \vbadness=500
 
 %% ---- Language ----------------------------------------------------------------
@@ -42,15 +42,16 @@
 \RequirePackage[paperwidth=176mm,paperheight=250mm,top=25mm,bottom=18mm,
   left=22mm,right=22mm,head=13.6pt,headsep=7mm,footskip=11mm]{geometry}
 
-\RequirePackage[skip=0pt,indent=17pt]{parskip}
+%% \parskip rigid: article's `plus 1pt' is give the rubber leading below already
+%% supplies, line by line rather than paragraph by paragraph.
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{17pt}
 
 %% ---- List spacing -----------------------------------------------------------
 %% article's 11pt values (9pt around the list, 4.5pt between items) are cut for
 %% a wider measure and read as a gap on a B5 page. Set here rather than with
 %% enumitem's \setlist so an author may load enumitem, enumerate or paralist
 %% without a clash: these are the parameters every list package builds on.
-%% parskip does not intervene — its list settings sit behind \ifdim\parskip>\z@
-%% and `skip=0pt' above keeps that branch shut.
 %%
 %% Both names have to be set: \normalsize ends with \let\@listi\@listI, so a
 %% definition of \@listi alone is discarded at the first size change and back.
@@ -245,24 +246,28 @@
 %% babel and under `british' \enquote gives ‘…’. The guide asks for double
 %% marks in both varieties. Fixing `style' also switches autostyle off.
 \RequirePackage[style=american]{csquotes}
-\newcommand*{\cmosellip}{.~.~.}
-\renewcommand{\mktextelp}{\cmosellip\@}
-\renewcommand{\mktextelpins}[1]{\cmosellip~[#1]}
-\renewcommand{\mktextinselp}[1]{[#1]~\cmosellip}
+\newcommand*{\jmp@cmosellip}{.~.~.}
+\renewcommand{\mktextelp}{\jmp@cmosellip\@}
+\renewcommand{\mktextelpins}[1]{\jmp@cmosellip~[#1]}
+\renewcommand{\mktextinselp}[1]{[#1]~\jmp@cmosellip}
 \RequirePackage{amsthm}
 \RequirePackage{xurl}
 \RequirePackage[font=small,labelfont=bf]{caption}
-%% Footnotes: no rule, below any bottom float, hanging indent, marks
-%% separated when several coincide, and safe in moving arguments.
-%% Loaded before hyperref — both redefine \@footnotetext and this order works.
-%% norule already adds 4pt plus 2pt to \skip\footins to stand in for the rule.
+%% Footnotes: the kernel's rule, below any bottom float, marks separated when
+%% several coincide, and safe in moving arguments. The layout is footmisc's
+%% default (`hang' is not set): the mark in a \footnotemargin-wide box, the
+%% text after it, continuation lines back at the margin. Loaded before
+%% hyperref — both redefine \@footnotetext and this order works.
 \RequirePackage[belowfloats,multiple,stable]{footmisc}
-\setlength{\footnotemargin}{6.5pt}
-%% norule leaves \skip\footins at 13pt — under one \baselineskip (14.69pt),
-%% which reads as a continuation of the body now that no rule marks the
-%% boundary. 22pt is about 1.5 line spaces. The stretch is cut for the reason
-%% the heading stretch is (see the Headings section): at 4pt it went on
-%% outbidding forty lines offering 8pt between them.
+%% Room for a two-digit mark: two digits at 7.7pt plus the 0.25em kern in the
+%% mark below come to about 9.9pt, and the box is filled from the left with
+%% \hss, so anything narrower let the mark of note 10 hang into the margin.
+\setlength{\footnotemargin}{10pt}
+%% article's \skip\footins is 10pt, under one \baselineskip (14.69pt), which
+%% reads as a continuation of the body. 22pt is about 1.5 line spaces, the rule
+%% sitting inside it. The stretch is cut for the reason the heading stretch is
+%% (see the Headings section): at 4pt it went on outbidding forty lines
+%% offering 8pt between them.
 %%
 %% `belowfloats' rather than `bottom', which is what makes any of this matter.
 %% `bottom' appends a \vfil above the footnote block, and infinite glue takes
@@ -275,8 +280,7 @@
 %% floats first, notes under them. LaTeX's default is the other way round.
 \setlength{\skip\footins}{22pt plus 4pt minus 1pt}
 \RequirePackage[psdextra,pdfencoding=auto]{hyperref}
-\hypersetup{colorlinks=true,allcolors=jmpblue,breaklinks=true,
-  pdflang=\jmp@pdflang}
+\hypersetup{colorlinks=true,allcolors=jmpblue,pdflang=\jmp@pdflang}
 
 %% \ifhmode\unskip\par\fi before the \small, and it is not decoration.
 %%
@@ -297,20 +301,14 @@
 %% vertical mode inside a float. \begin{figure} mid-paragraph is exposed, but
 %% moving \small after \@float{figure} would sit between it and the author's
 %% [t], and \@ifnextchar would stop seeing the optional argument.
-\newcommand*{\jmp@blockquote}{\ifhmode\unskip\par\fi\small}
-\AtBeginEnvironment{quote}{\jmp@blockquote}
-\AtBeginEnvironment{quotation}{\jmp@blockquote}
-%% The journal sets every block quotation one way, so `quotation' is aliased to
+\AtBeginEnvironment{quote}{\ifhmode\unskip\par\fi\small}
+%% The journal sets every block quotation one way, so `quotation' is made a
 %% `quote' rather than left as a second style an author reaches by accident:
-%% article's version indents the first line of each paragraph. Aliased rather
-%% than made an error because the name is a habit, not a mistake.
-%%
-%% The environments are \let together *and* the hook is registered for both
-%% names: hooks are keyed on the name in \begin, not on the macro, so
-%% \begin{quotation} fires env/quotation/begin and would otherwise pick up the
-%% list layout without the \par and the \small. Hence \jmp@blockquote.
-\let\quotation\quote
-\let\endquotation\endquote
+%% article's version indents the first line of each paragraph. Nested rather
+%% than \let: hooks are keyed on the name in \begin, so \begin{quotation} only
+%% runs the hook above by way of \begin{quote}. Not made an error because the
+%% name is a habit, not a mistake.
+\renewenvironment{quotation}{\begin{quote}}{\end{quote}}
 \AtBeginEnvironment{tabular}{\small}
 \AtBeginEnvironment{figure}{\small}
 
@@ -386,8 +384,8 @@
 %% Footnote-side mark: bigger than the ~7pt script size \textsuperscript would
 %% pick for 9pt footnote text, and followed by a thin space. biblatex-chicago
 %% loads later and installs its own mark by overwriting \@makefntext wholesale,
-%% which discards footmisc's hanging layout — hence its `footmarkoff' option
-%% and this wrapper, which reinstates the mark inside footmisc's version. The
+%% which discards footmisc's \footnotemargin layout — hence its `footmarkoff'
+%% option and this wrapper, which reinstates the mark inside footmisc's version. The
 %% redefinition must stay local: \@makefnmark is shared with the in-text
 %% superscript, and redefining it globally flattens body-text marks.
 \let\jmp@fnlayout\@makefntext
@@ -434,25 +432,23 @@
 %% not \MakeUppercase'd: real small caps need mixed-case input to keep the
 %% initial capitals taller than the rest.
 \newcommand{\jmpjournalname}[1]{{\normalfont\scshape\fontsize{11}{13}\selectfont
-  \addfontfeature{LetterSpace=4}\color{jmpink}#1}}
+  \addfontfeature{LetterSpace=4}#1}}
 
 %% ---- Headings ---------------------------------------------------
 \RequirePackage{titlesec}
 
-%% \jmp@sansmath comes last in each of these, so a heading's mathematics is set
-%% in the sans math font (see the Type section). titlesec expands the format
+%% \jmp@sansmath comes last in each heading font, so a heading's mathematics is
+%% set in the sans math font (see the Type section). titlesec expands the format
 %% inside the group it typesets the heading in, so the math version is scoped
 %% to the heading; \mathversion is legal there because the format runs before
 %% the title text, outside any math.
 \newcommand*{\jmp@sectionfont}{%
   \sffamily\bfseries\fontsize{12.7}{15.5}\selectfont\jmp@sansmath}
-\newcommand*{\jmp@backheadfont}{%
-  \sffamily\bfseries\fontsize{10.5}{13}\selectfont\jmp@sansmath}
 \let\jmp@numberlessfont\jmp@sectionfont
-%% article's own skips for \section, restated so the back-matter blocks below
-%% can tighten them, with the stretch cut as below.
-\newcommand*{\jmp@numberlessbefore}{3.5ex plus .4ex minus .2ex}
-\newcommand*{\jmp@numberlessafter}{2.3ex plus .1ex}
+%% article's own skips for \section with the stretch cut (see below), through
+%% macros so the back-matter blocks can tighten the numberless ones.
+\newcommand*{\jmp@sectionbefore}{3.5ex plus .4ex minus .2ex}
+\newcommand*{\jmp@sectionafter}{2.3ex plus .1ex}
 
 \titleformat{\section}{\jmp@sectionfont}{\thesection.}{0.4em}{}
 %% Unnumbered sections keep the section size and spacing: \section* is the
@@ -462,7 +458,7 @@
 %% three when the heading is typeset, not here.
 \titleformat{name=\section,numberless}{\jmp@numberlessfont}{}{0pt}{}
 \titlespacing*{name=\section,numberless}{0pt}%
-  {\jmp@numberlessbefore}{\jmp@numberlessafter}
+  {\jmp@sectionbefore}{\jmp@sectionafter}
 %% \subsection is the same sans face a point smaller, so it takes the same math
 %% font. \subsubsection and below are italic STIX Two Text, and keep STIX Two
 %% Math with it.
@@ -491,7 +487,7 @@
 %% run-in, and titlesec takes any \titlespacing for a run-in level as a reason
 %% to set the heading on a line of its own — starred or not, and with the -1em
 %% after-skip that is supposed to encode it. Verified both ways.
-\titlespacing*{\section}{0pt}{3.5ex plus .4ex minus .2ex}{2.3ex plus .1ex}
+\titlespacing*{\section}{0pt}{\jmp@sectionbefore}{\jmp@sectionafter}
 \titlespacing*{\subsection}{0pt}{3.25ex plus .4ex minus .2ex}{1.5ex plus .1ex}
 \titlespacing*{\subsubsection}{0pt}{3.25ex plus .4ex minus .2ex}{1.5ex plus .1ex}
 
@@ -510,9 +506,10 @@
 \newenvironment{jmpbackmatter}[1]
   {\par
    \begingroup
-     \let\jmp@numberlessfont\jmp@backheadfont
-     \renewcommand*{\jmp@numberlessbefore}{2.2ex plus .4ex minus .2ex}%
-     \renewcommand*{\jmp@numberlessafter}{0.9ex plus .1ex}%
+     \renewcommand*{\jmp@numberlessfont}{%
+       \sffamily\bfseries\fontsize{10.5}{13}\selectfont\jmp@sansmath}%
+     \renewcommand*{\jmp@sectionbefore}{2.2ex plus .4ex minus .2ex}%
+     \renewcommand*{\jmp@sectionafter}{0.9ex plus .1ex}%
      \section*{#1}%
    \endgroup
    \small\ignorespaces}
@@ -536,7 +533,6 @@
 %% x-height, and links it to https://orcid.org/<id>, so nothing ships alongside
 %% the class and no --shell-escape is needed. Must come after hyperref.
 \RequirePackage{orcidlink}
-\newcommand{\jmp@orcid}[1]{\,\orcidlink{#1}}
 
 %% Track whether \addauthor has run rather than testing \@author against
 %% \@empty: the kernel initialises \@author to \@latex@warning@no@line{No
@@ -548,7 +544,7 @@
 %% #1 is the optional ORCID iD, empty when not supplied.
 \newcommand{\jmp@oneauthor}[4]{%
   {\sffamily\fontsize{12.7}{15.5}\selectfont #2%
-    \ifblank{#1}{}{\jmp@orcid{#1}}}\\[1pt]
+    \ifblank{#1}{}{\,\orcidlink{#1}}}\\[1pt]
   {\itshape\fontsize{10.5}{14.3}\selectfont\color{jmpinkii}#3}\\
   {\fontsize{10}{13}\selectfont\color{jmpinkii}\href{mailto:#4}{#4}}}
 \newcommand{\addauthor}[4][]{%
@@ -576,7 +572,6 @@
 %% instead of being swallowed by the interline glue between tall table rows.
 %% \leavevmode opens horizontal mode so \\ is legal; \noindent on each rule
 %% keeps \parindent from pushing it past the margin.
-\date{}
 \renewcommand{\@maketitle}{%
   %% The title page has no running head, so the masthead would start where
   %% every other page's body does — lower than the running head it stands in
@@ -601,7 +596,7 @@
   \ifx\jmp@issue\empty\else\;\jmpmeta{\textperiodcentered\;\jmp@issue}\fi
   \par\vspace{4.5pt}\noindent{\color{jmprule}\rule{\textwidth}{0.8pt}}\par\vspace{22pt}%
   \begingroup\parindent\z@\raggedright
-    {\sffamily\bfseries\fontsize{20}{24}\selectfont\color{jmpink}\@title\par}%
+    {\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
     \vspace{27.5pt}%
     {\lineskip.5em\leavevmode\@author\par}%
   \endgroup\vspace{11pt}}
@@ -646,57 +641,56 @@
 %% Theorem environments are declared in the document preamble, not here: the
 %% class loads amsthm and leaves the names to the author. See jmp-article.tex.
 
-% -------------------------------------------------------------------
-% amssymb / stmaryrd -> unicode-math name aliases
-% -------------------------------------------------------------------
-
-%% Hardcoded name: these run at begindocument/end, where \@currname is empty.
-\newcommand{\umc@warn}[1]{%
+%% ---- amssymb / stmaryrd / latexsym names as unicode-math aliases -----------
+%% unicode-math defines its symbol commands only at \begin{document}, so the
+%% aliases wait for begindocument/end; at class load every target is undefined.
+%% The class name is hard-coded because \@currname is empty by then.
+\newcommand{\jmp@aliaswarn}[1]{%
   \ClassWarning{jmp}{Alias target \string#1 undefined}}
-\newcommand{\umc@alias}[2]{\ifdefined#2\let#1#2\else\umc@warn{#2}\fi}
-\newcommand{\umc@class}[3]{\ifdefined#3\def#1{#2{#3}}\else\umc@warn{#3}\fi}
+\newcommand{\jmp@alias}[2]{\ifdefined#2\let#1#2\else\jmp@aliaswarn{#2}\fi}
+\newcommand{\jmp@aliasclass}[3]{\ifdefined#3\def#1{#2{#3}}\else\jmp@aliaswarn{#3}\fi}
 
 \AddToHook{begindocument/end}{%
     % ===== amssymb =================================================
-    \umc@alias{\square}{\mdlgwhtsquare}
-    \umc@alias{\blacksquare}{\mdlgblksquare}
-    \umc@alias{\lozenge}{\mdlgwhtlozenge}
-    \umc@class{\blacklozenge}{\mathord}{\mdlgblklozenge}      % bin->ord
-    \umc@alias{\doteqdot}{\Doteq}
-    \umc@class{\circlearrowleft}{\mathrel}{\acwopencirclearrow} % ord->rel
-    \umc@class{\circlearrowright}{\mathrel}{\cwopencirclearrow} % ord->rel
-    \umc@alias{\ntriangleleft}{\nvartriangleleft}
-    \umc@alias{\ntriangleright}{\nvartriangleright}
-    \umc@alias{\npreceq}{\npreccurlyeq}
-    \umc@alias{\nsucceq}{\nsucccurlyeq}
-    \umc@alias{\smallfrown}{\frown}
-    \umc@alias{\smallsmile}{\smile}
-    \umc@alias{\centerdot}{\vysmblkcircle}
-    \umc@alias{\varpropto}{\propto}
+    \jmp@alias{\square}{\mdlgwhtsquare}
+    \jmp@alias{\blacksquare}{\mdlgblksquare}
+    \jmp@alias{\lozenge}{\mdlgwhtlozenge}
+    \jmp@aliasclass{\blacklozenge}{\mathord}{\mdlgblklozenge}      % bin->ord
+    \jmp@alias{\doteqdot}{\Doteq}
+    \jmp@aliasclass{\circlearrowleft}{\mathrel}{\acwopencirclearrow} % ord->rel
+    \jmp@aliasclass{\circlearrowright}{\mathrel}{\cwopencirclearrow} % ord->rel
+    \jmp@alias{\ntriangleleft}{\nvartriangleleft}
+    \jmp@alias{\ntriangleright}{\nvartriangleright}
+    \jmp@alias{\npreceq}{\npreccurlyeq}
+    \jmp@alias{\nsucceq}{\nsucccurlyeq}
+    \jmp@alias{\smallfrown}{\frown}
+    \jmp@alias{\smallsmile}{\smile}
+    \jmp@alias{\centerdot}{\vysmblkcircle}
+    \jmp@alias{\varpropto}{\propto}
     % ===== stmaryrd ================================================
-    \umc@alias{\llbracket}{\lBrack}
-    \umc@alias{\rrbracket}{\rBrack}
-    \umc@alias{\Lbag}{\lbag}
-    \umc@alias{\Rbag}{\rbag}
-    \umc@class{\boxempty}{\mathbin}{\mdlgwhtsquare}           % ord->bin
-    \umc@alias{\boxslash}{\boxdiag}
-    \umc@alias{\oast}{\circledast}
-    \umc@alias{\ocircle}{\circledcirc}
-    \umc@class{\varbigcirc}{\mathbin}{\lgwhtcircle}           % ord->bin
-    \umc@class{\binampersand}{\mathbin}{\mathampersand}       % ord->bin
-    \umc@alias{\bindnasrepma}{\upand}
-    \umc@class{\fatsemi}{\mathbin}{\zcmp}                     % op ->bin
+    \jmp@alias{\llbracket}{\lBrack}
+    \jmp@alias{\rrbracket}{\rBrack}
+    \jmp@alias{\Lbag}{\lbag}
+    \jmp@alias{\Rbag}{\rbag}
+    \jmp@aliasclass{\boxempty}{\mathbin}{\mdlgwhtsquare}           % ord->bin
+    \jmp@alias{\boxslash}{\boxdiag}
+    \jmp@alias{\oast}{\circledast}
+    \jmp@alias{\ocircle}{\circledcirc}
+    \jmp@aliasclass{\varbigcirc}{\mathbin}{\lgwhtcircle}           % ord->bin
+    \jmp@aliasclass{\binampersand}{\mathbin}{\mathampersand}       % ord->bin
+    \jmp@alias{\bindnasrepma}{\upand}
+    \jmp@aliasclass{\fatsemi}{\mathbin}{\zcmp}                     % op ->bin
     % Approximate shapes, not exact stmaryrd equivalents:
-    \umc@class{\lightning}{\mathord}{\downzigzagarrow}        % rel->ord
-    \umc@class{\oblong}{\mathbin}{\vrectangle}                % ord->bin
+    \jmp@aliasclass{\lightning}{\mathord}{\downzigzagarrow}        % rel->ord
+    \jmp@aliasclass{\oblong}{\mathbin}{\vrectangle}                % ord->bin
     % ===== latexsym =====
-    \umc@alias{\Box}{\mdlgwhtsquare}
-    \umc@alias{\Diamond}{\mdlgwhtlozenge}
-    \umc@alias{\leadsto}{\rightsquigarrow}
-    \umc@class{\lhd}{\mathbin}{\vartriangleleft}      % rel -> bin
-    \umc@class{\rhd}{\mathbin}{\vartriangleright}     % rel -> bin
-    \umc@class{\unlhd}{\mathbin}{\trianglelefteq}     % rel -> bin
-    \umc@class{\unrhd}{\mathbin}{\trianglerighteq}    % rel -> bin
+    \jmp@alias{\Box}{\mdlgwhtsquare}
+    \jmp@alias{\Diamond}{\mdlgwhtlozenge}
+    \jmp@alias{\leadsto}{\rightsquigarrow}
+    \jmp@aliasclass{\lhd}{\mathbin}{\vartriangleleft}      % rel -> bin
+    \jmp@aliasclass{\rhd}{\mathbin}{\vartriangleright}     % rel -> bin
+    \jmp@aliasclass{\unlhd}{\mathbin}{\trianglelefteq}     % rel -> bin
+    \jmp@aliasclass{\unrhd}{\mathbin}{\trianglerighteq}    % rel -> bin
 }
 
 
