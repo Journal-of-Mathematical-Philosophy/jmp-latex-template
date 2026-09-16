@@ -256,7 +256,7 @@
 %% separated when several coincide, and safe in moving arguments.
 %% Loaded before hyperref — both redefine \@footnotetext and this order works.
 %% norule already adds 4pt plus 2pt to \skip\footins to stand in for the rule.
-\RequirePackage[belowfloats,norule,multiple,stable]{footmisc}
+\RequirePackage[belowfloats,multiple,stable]{footmisc}
 \setlength{\footnotemargin}{6.5pt}
 %% norule leaves \skip\footins at 13pt — under one \baselineskip (14.69pt),
 %% which reads as a continuation of the body now that no rule marks the
@@ -398,19 +398,27 @@
     \jmp@fnlayout{#1}%
   \endgroup}
 
-%% Separating adjacent footnote marks. footmisc's `multiple' option is inert as
-%% soon as hyperref is loaded: it flags an adjacent mark with a 3sp sentinel
-%% kern and tests \ifdim\lastkern=\multiplefootnotemarker, but hyperref wraps
-%% every mark in a link box, so that kern never immediately precedes the next
-%% mark. Swapping the load order does not help — verified both ways. Adjacency
-%% is therefore detected by looking ahead at the next token. `multiple' stays
-%% on the \RequirePackage line above because it defines \multfootsep, reused
-%% here so there is one source of truth for the separator.
+%% Separating adjacent footnote marks. footmisc's `multiple' option is inert
+%% as soon as hyperref's footnote links are on (the default): the sentinel
+%% kern and the \lastkern test live in footmisc's \@footnotemark, and hyperref
+%% installs its own \@footnotemark, which calls \@makefnmark directly and
+%% never runs them. Load order makes no difference — loaded second, footmisc
+%% sees hyperref and puts its version in \H@@footnotemark, which hyperref's
+%% \footnote path does not use; loaded first, hyperref overwrites it. Verified
+%% with footmisc 7.0b and hyperref 7.01r, on both engines; only
+%% hyperfootnotes=false brings the separator back. Adjacency is therefore
+%% detected by looking ahead at the next token, the accepted answer at
+%% https://tex.stackexchange.com/q/40072 in its optional-argument-safe form
+%% from the same thread. `multiple' stays on the
+%% \RequirePackage line above because it defines \multfootsep, reused here so
+%% there is one source of truth for the separator.
 %%
 %% \RenewDocumentCommand rather than \renewcommand\footnote[1]: the latter
 %% drops the optional argument, making \footnote[9]{x} typeset "9]x" silently.
+%% The +m is load-bearing too: a plain m is short, and a blank line inside a
+%% footnote then raises "Paragraph ended before \footnote was complete".
 \NewCommandCopy{\jmp@footnote}{\footnote}
-\RenewDocumentCommand{\footnote}{om}{%
+\RenewDocumentCommand{\footnote}{o+m}{%
   \IfNoValueTF{#1}{\jmp@footnote{#2}}{\jmp@footnote[#1]{#2}}%
   \futurelet\jmp@nextfntoken\jmp@fnsep}
 \newcommand{\jmp@fnsep}{%
