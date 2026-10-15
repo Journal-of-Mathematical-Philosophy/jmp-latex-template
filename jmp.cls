@@ -1,4 +1,4 @@
-%% jmp.cls — Journal of Mathematical Philosophy article class v0.91
+%% jmp.cls — Journal of Mathematical Philosophy article class v0.92
 %% B5, single column, STIX Two Text/Math, sans display type from the website.
 %% Built on the standard article class. Compile: lualatex + biber.
 %%
@@ -18,22 +18,26 @@
 %% with this program. If not, see <https://www.gnu.org/licenses/>.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{jmp}[2026/09/16 v0.91 Journal of Mathematical Philosophy]
+\ProvidesClass{jmp}[2026/10/15 v0.92 Journal of Mathematical Philosophy]
 \vbadness=500
 
 %% ---- Language ----------------------------------------------------------------
 %% \documentclass[british]{jmp}. A class option and not the author's
 %% \usepackage: babel must precede csquotes, biblatex and microtype, all three
-%% loaded here. Settles hyphenation and the reference list's date form only;
-%% punctuation and the bibliography are pinned to Chicago at their load points
-%% below. \jmp@pdflang is the same choice as a BCP 47 tag, for hyperref's
+%% loaded here. Settles hyphenation, the reference list's date form and the
+%% acknowledgments heading only; punctuation and the bibliography are pinned to
+%% Chicago at their load points below. \jmp@pdflang is the same choice as a BCP 47 tag, for hyperref's
 %% pdflang — babel does not set it and hyperref omits it unless asked.
+%% \jmp@acktitle is the acknowledgments heading in that variety's spelling.
 \newcommand*{\jmp@lang}{american}
 \newcommand*{\jmp@pdflang}{en-US}
+\newcommand*{\jmp@acktitle}{Acknowledgments}
 \DeclareOption{american}{\renewcommand*{\jmp@lang}{american}%
-  \renewcommand*{\jmp@pdflang}{en-US}}
+  \renewcommand*{\jmp@pdflang}{en-US}%
+  \renewcommand*{\jmp@acktitle}{Acknowledgments}}
 \DeclareOption{british}{\renewcommand*{\jmp@lang}{british}%
-  \renewcommand*{\jmp@pdflang}{en-GB}}
+  \renewcommand*{\jmp@pdflang}{en-GB}%
+  \renewcommand*{\jmp@acktitle}{Acknowledgements}}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 \ProcessOptions\relax
 \LoadClass[11pt,twoside]{article}
@@ -499,23 +503,25 @@
 %%
 %% The heading is a real \section*, which is what carries titlesec's layout,
 %% the no-indent-after behaviour and hyperref's anchor. Only the three format
-%% macros are swapped, scoped to a group so a plain \section* elsewhere is
-%% untouched — including the one biblatex emits for References, which must stay
-%% at the full section size. \small comes after the heading so it reaches the
-%% body text only.
+%% macros are swapped, scoped by the environment so a plain \section* elsewhere
+%% is untouched — including the one biblatex emits for References, which must
+%% stay at the full section size. \small comes after the heading so it reaches
+%% the body text only.
+%%
+%% No inner group around the \section*: \@afterheading suppresses the next
+%% indent through a *local* \everypar, and closing a group after the heading
+%% restores the old one, indenting the first paragraph whenever that was empty.
 \newenvironment{jmpbackmatter}[1]
   {\par
-   \begingroup
-     \renewcommand*{\jmp@numberlessfont}{%
-       \sffamily\bfseries\fontsize{10.5}{13}\selectfont\jmp@sansmath}%
-     \renewcommand*{\jmp@sectionbefore}{2.2ex plus .4ex minus .2ex}%
-     \renewcommand*{\jmp@sectionafter}{0.9ex plus .1ex}%
-     \section*{#1}%
-   \endgroup
+   \renewcommand*{\jmp@numberlessfont}{%
+     \sffamily\bfseries\fontsize{10.5}{13}\selectfont\jmp@sansmath}%
+   \renewcommand*{\jmp@sectionbefore}{2.2ex plus .4ex minus .2ex}%
+   \renewcommand*{\jmp@sectionafter}{0.9ex plus .1ex}%
+   \section*{#1}%
    \small\ignorespaces}
   {\par}
-\newenvironment{acknowledgements}
-  {\jmpbackmatter{Acknowledgements}}{\endjmpbackmatter}
+\newenvironment{acknowledgments}
+  {\jmpbackmatter{\jmp@acktitle}}{\endjmpbackmatter}
 \newenvironment{funding}
   {\jmpbackmatter{Funding}}{\endjmpbackmatter}
 \newenvironment{conflictsofinterests}
@@ -625,7 +631,14 @@
 %% Shorten the title page by exactly the distance the colophon was raised, so
 %% the last line of body text clears it. Keep in step with \jmpcolophonlift.
 \renewcommand{\maketitle}{\jmp@maketitle\thispagestyle{jmptitle}%
-  \enlargethispage{-\jmpcolophonlift}}
+  \enlargethispage{-\jmpcolophonlift}\jmp@noindentnext}
+
+%% The first paragraph after the title block or the abstract is not indented,
+%% like the first after a heading. Only the indent box is dropped: the kernel's
+%% \@afterheading would also set \@nobreak, and titlesec then sets a following
+%% \section with \ttl@titlespace instead of its before-skip. \everypar is local,
+%% so after the abstract it has to be set outside the environment's group.
+\newcommand{\jmp@noindentnext}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
 
 %% ---- Abstract ---------------------------------------------------------------
 %% No rules: the label alone separates the abstract from the title block. The
@@ -635,7 +648,7 @@
   \vspace{15.5pt}%
   \noindent\jmplabel{Abstract}\par\vspace{6.5pt}%
   \fontsize{10.8}{15.5}\selectfont\noindent\ignorespaces}
-  {\par\endgroup\vspace{16.5pt}}
+  {\par\endgroup\vspace{16.5pt}\aftergroup\jmp@noindentnext}
 \let\abstract\jmpabstract \let\endabstract\endjmpabstract
 
 %% Theorem environments are declared in the document preamble, not here: the
